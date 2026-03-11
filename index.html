@@ -1,0 +1,1575 @@
+<!DOCTYPE html>
+
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>上上香 — 線上祭祀</title>
+<meta name="format-detection" content="telephone=no">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&display=swap');
+
+:root {
+–gold: #c8a84b;
+–gold-light: #e8c96d;
+–gold-dark: #8b6914;
+–red: #8b1a1a;
+–bg: #0a0604;
+}
+
+- { margin:0; padding:0; box-sizing:border-box; }
+  body {
+  background:var(–bg);
+  font-family:‘Noto Serif SC’,serif;
+  color:var(–gold);
+  min-height:100vh;
+  overflow-x:hidden;
+  }
+
+/* ── WRAPPER ── */
+.app {
+max-width:520px; margin:0 auto; min-height:100vh;
+display:flex; flex-direction:column;
+background:linear-gradient(180deg,#110804,#0a0503);
+border-left:2px solid var(–gold-dark);
+border-right:2px solid var(–gold-dark);
+box-shadow:0 0 60px rgba(139,26,26,0.35);
+}
+
+/* ── BANNER ── */
+.banner {
+text-align:center; padding:13px 44px 9px;
+background:linear-gradient(180deg,#1c0e06,#0f0702);
+border-bottom:1px solid var(–gold-dark); position:relative;
+}
+.banner::before{content:‘❖’;position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(–gold-dark);font-size:11px}
+.banner::after {content:‘❖’;position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(–gold-dark);font-size:11px}
+.banner h1{font-size:22px;font-weight:900;letter-spacing:10px;color:var(–gold);text-shadow:0 0 16px rgba(200,168,75,0.45)}
+.banner p {font-size:9px;letter-spacing:5px;color:var(–gold-dark);margin-top:2px}
+
+/* ── DIVIDER ── */
+.divider{display:flex;align-items:center;gap:8px;padding:4px 18px}
+.divider span{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(–gold-dark),transparent)}
+.divider em{color:var(–gold-dark);font-size:9px;font-style:normal;letter-spacing:4px}
+
+/* ── 节日+香型 合并行 ── */
+.sel-row{
+display:flex;align-items:center;justify-content:center;gap:14px;
+padding:6px 14px;
+background:linear-gradient(180deg,#130804,#0d0602);
+border-bottom:1px solid var(–gold-dark);
+}
+.sel-group{display:flex;align-items:center;gap:6px}
+.sel-lbl{font-size:10px;letter-spacing:1px;color:var(–gold-dark);white-space:nowrap}
+.sel-pick{
+font-family:‘Noto Serif SC’,serif;font-size:11px;letter-spacing:1px;
+color:var(–gold);background:rgba(0,0,0,0.4);
+border:1px solid var(–gold-dark);padding:3px 8px 3px 10px;
+cursor:pointer;appearance:none;-webkit-appearance:none;
+background-image:url(“data:image/svg+xml,%3Csvg xmlns=‘http://www.w3.org/2000/svg’ width=‘8’ height=‘5’%3E%3Cpath d=‘M0,0 L4,5 L8,0’ fill=’%238b6914’/%3E%3C/svg%3E”);
+background-repeat:no-repeat;background-position:right 5px center;
+padding-right:18px;
+}
+.sel-pick:focus{outline:none;border-color:var(–gold)}
+.sel-pick option{background:#1a0d06;color:var(–gold)}
+
+/* ── CEILING ── */
+.ceiling{
+display:flex;align-items:center;justify-content:center;gap:5px;
+padding:7px 14px 6px;
+background:linear-gradient(180deg,#1a0d06,#100804);
+border-bottom:2px solid var(–gold);
+}
+.ceiling-sym{font-size:13px;color:var(–gold-dark)}
+.ceiling-txt{font-size:12px;letter-spacing:5px;color:var(–gold);font-weight:600;text-shadow:0 0 10px rgba(200,168,75,0.3)}
+
+/* ── LANTERNS ── */
+/* ── 兩側燈籠 ── */
+.lan-side{
+position:absolute;
+/* tablets-back bottom:67px + 牌位高174px + 上方留空20px = bottom: 261px */
+bottom: 268px;
+z-index:50;
+display:flex; flex-direction:column; align-items:center;
+pointer-events:none;
+}
+.lan-left { left: 18px; }
+.lan-right{ right:18px; }
+.lan-rope{
+width:1px; height:20px;
+background:linear-gradient(180deg,rgba(200,168,75,0.5),#c8780a);
+}
+.lan-wrap{
+animation:swing 5s ease-in-out infinite;
+transform-origin:top center;
+}
+.lan-right .lan-wrap{ animation-delay:-2.5s; }
+.lan-svg{
+width:22px; height:auto;
+filter:drop-shadow(0 0 4px rgba(255,100,0,0.7));
+}
+@keyframes swing{
+0%,100%{transform:rotate(-5deg)}
+50%{transform:rotate(5deg)}
+}
+
+/* ════════════════════════════════════════
+ALTAR STAGE
+════════════════════════════════════════ */
+.altar-stage {
+position:relative;
+width:100%;
+background:#0e0804;
+flex-shrink:0;
+overflow:visible;
+padding:4px 0 0;
+}
+
+.altar-stage::before{
+content:‘誠心祭祖德’;position:absolute;left:0;top:0;bottom:0;width:16px;
+writing-mode:vertical-rl;font-size:8px;letter-spacing:4px;
+color:rgba(200,168,75,0.15);display:grid;place-items:center;
+border-right:1px solid rgba(200,168,75,0.08);pointer-events:none;z-index:0;
+}
+.altar-stage::after{
+content:‘敬意頌宗恩’;position:absolute;right:0;top:0;bottom:0;width:16px;
+writing-mode:vertical-rl;font-size:8px;letter-spacing:4px;
+color:rgba(200,168,75,0.15);display:grid;place-items:center;
+border-left:1px solid rgba(200,168,75,0.08);pointer-events:none;z-index:0;
+}
+
+#smokeCanvas {
+position:fixed;
+top:0; left:0; width:100vw; height:100vh;
+pointer-events:none; z-index:30;
+}
+
+.tablet-wrap{display:flex;flex-direction:column;align-items:center}
+
+.tab-cap{
+background:linear-gradient(180deg,#7a5c14,#4a3810);
+border:1px solid var(–gold);border-bottom:none;border-radius:2px 2px 0 0;
+}
+.tab-cap.main{width:70px;height:10px}
+.tab-cap.side{width:72px;height:9px}
+
+.tab-body{
+background:linear-gradient(180deg,#1e1206,#150e05,#1e1206);
+border:1px solid var(–gold);
+display:flex;flex-direction:column;align-items:center;
+padding:6px 5px 6px;overflow:hidden;
+position:relative;
+}
+.tab-body.main{width:70px;height:174px}
+.tab-body.side{width:72px;height:174px}
+
+.tab-orn{
+width:100%;height:13px;border-bottom:1px solid var(–gold-dark);
+margin-bottom:4px;display:flex;align-items:center;justify-content:center;
+}
+.tab-orn svg{width:30px;height:10px}
+
+.tab-name{
+writing-mode:vertical-rl;text-orientation:mixed;
+font-size:10px;font-weight:700;color:var(–gold-light);
+letter-spacing:3px;white-space:nowrap;
+text-shadow:0 0 6px rgba(200,168,75,0.3);
+flex:1;display:flex;align-items:center;justify-content:center;
+}
+.tab-body.main .tab-name{font-size:11px;letter-spacing:4px;}
+.tab-foot{ display:none; }
+
+.tab-base{
+background:linear-gradient(180deg,#5c4010,#3a2808);
+border:1px solid var(–gold);border-top:none;height:18px;
+background:linear-gradient(180deg,#5c4010,#3a2808,#2a1806);
+}
+.tab-base.main{width:84px}
+.tab-base.side{width:84px}
+
+/* ══ 两排式祭台 ══ */
+.unified-altar {
+width:calc(100% - 20px); max-width:420px;
+margin:0 auto; position:relative; z-index:9;
+padding-top:232px;
+}
+
+.altar-slab {
+height:13px;
+background:linear-gradient(180deg,#a07228,#6b4412,#a07228);
+border:1px solid var(–gold);
+box-shadow:0 4px 14px rgba(0,0,0,0.7), inset 0 1px 0 rgba(220,180,80,0.3);
+position:relative; z-index:5;
+}
+
+.tablets-back {
+display:flex; align-items:flex-end; justify-content:center;
+gap:10px; padding:0 12px;
+position:absolute; bottom:67px; left:0; right:0;
+z-index:8;
+}
+
+.altar-front-row {
+display:flex; align-items:flex-end; justify-content:center;
+gap:10px; padding:0 16px;
+position:absolute; bottom:67px; left:0; right:0;
+z-index:15;
+}
+
+.altar-apron {
+height:20px;
+background:linear-gradient(180deg,#200e04,#180a02);
+border:1px solid var(–gold-dark); border-top:none;
+display:flex; align-items:center; justify-content:center;
+font-size:9px; letter-spacing:5px; color:rgba(200,168,75,0.2);
+position:relative; z-index:5;
+}
+
+.altar-legs {
+display:flex; justify-content:space-between; padding:0 20px;
+position:relative; z-index:5;
+}
+
+.censer-zone {
+display:flex; flex-direction:column; align-items:center;
+position:relative; z-index:20;
+}
+
+.side-vessels {
+display:flex; align-items:flex-end; gap:7px;
+}
+
+.sticks-row{
+display:flex;align-items:flex-end;justify-content:center;gap:10px;
+}
+.i-stick{
+width:3px;border-radius:1px 1px 0 0;flex-shrink:0;
+background:linear-gradient(180deg,#ff6622 0,#ff4400 3px,#c8a030 3px);
+}
+
+/* 铜香炉 */
+.censer{display:flex;flex-direction:column;align-items:center}
+.c-rim {width:44px;height:4px;background:linear-gradient(180deg,#a07828,#7a5c18,#5c4010);border:1px solid #c8a030;border-radius:26% 26% 0 0}
+.c-body{
+width:40px;height:17px;
+background:linear-gradient(135deg,#5c4010 0%,#8b6418 22%,#a07828 42%,#7a5c18 58%,#9a7420 73%,#5c4010 100%);
+border:1px solid #c8a030;border-top:none;border-bottom:none;position:relative;
+box-shadow:0 0 14px rgba(180,140,30,0.2);
+}
+.c-body::before{content:’’;position:absolute;top:7px;left:6px;right:6px;height:1px;background:linear-gradient(90deg,transparent,rgba(200,168,75,0.28),transparent)}
+.c-char{position:absolute;top:50%;left:50%;transform:translate(-50%,-48%);font-size:12px;color:rgba(200,168,75,0.45);font-weight:900}
+.c-ears{position:absolute;top:5px;left:-8px;right:-8px;display:flex;justify-content:space-between}
+.c-ear {width:8px;height:11px;background:linear-gradient(90deg,#3d2808,#8b6418,#3d2808);border:1px solid #a07828;border-radius:40% 40% 20% 20%}
+.c-base{width:36px;height:4px;background:linear-gradient(180deg,#6b5018,#3a2808);border:1px solid #a07828;border-radius:0 0 26% 26%}
+.c-legs{display:flex;justify-content:space-around;width:28px}
+.c-leg {width:4px;height:4px;background:linear-gradient(180deg,#5c4010,#3a2808);border:1px solid #8b6418;border-radius:0 0 2px 2px}
+
+.ht-top{height:10px;background:linear-gradient(180deg,#6b3c10,#3d2008);border:1px solid var(–gold);position:relative}
+.ht-top::after{content:’’;position:absolute;top:3px;left:10px;right:10px;height:1px;background:linear-gradient(90deg,transparent,rgba(200,168,75,0.25),transparent)}
+.ht-items{
+display:flex;align-items:flex-end;justify-content:center;gap:8px;
+padding:6px 8px 0;
+background:linear-gradient(180deg,#180d06,#100804);
+border:1px solid var(–gold-dark);border-top:none;
+height:58px; overflow:visible;
+}
+
+/* Vessels */
+.vessel{display:flex;flex-direction:column;align-items:center}
+.dou-cup{width:22px;height:14px;background:linear-gradient(180deg,#8b6820,#5c4510);border:1px solid var(–gold);border-radius:40% 40% 15% 15%;position:relative}
+.dou-off{position:absolute;top:-10px;left:50%;transform:translateX(-50%);font-size:9px}
+.dou-stem{width:4px;height:13px;background:linear-gradient(90deg,#5c4510,#8b6820,#5c4510);border:1px solid var(–gold-dark);margin:0 auto}
+.dou-foot{width:17px;height:4px;background:linear-gradient(180deg,#8b6820,#5c4510);border:1px solid var(–gold);border-radius:0 0 40% 40%}
+.gu-body{width:13px;height:24px;background:linear-gradient(90deg,#5c4510,#8b6820,#5c4510);border:1px solid var(–gold);clip-path:polygon(20% 0%,80% 0%,93% 27%,88% 57%,93% 100%,7% 100%,12% 57%,7% 27%)}
+.censer-ph{width:60px}
+
+/* 长明灯 */
+.candle-wrap{display:flex;flex-direction:column;align-items:center;position:relative}
+.candle-flame{
+width:8px;height:13px;
+background:radial-gradient(ellipse at 50% 80%,#fff5c0 0%,#ffcc00 35%,#ff8800 65%,transparent 100%);
+border-radius:50% 50% 30% 30%;
+position:relative;margin-bottom:4px;
+opacity:0;transition:opacity .6s;
+filter:blur(0.5px);
+animation:none;
+}
+.candle-flame.lit{
+opacity:1;
+animation:flicker 1.8s ease-in-out infinite alternate;
+box-shadow:0 0 6px 2px rgba(255,160,0,0.55),0 0 14px 4px rgba(255,100,0,0.25);
+}
+.candle-flame::after{
+content:’’;position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);
+width:2px;height:10px;
+background:linear-gradient(180deg,#ccc 0%,#888 40%,#444 100%);
+border-radius:1px;
+}
+@keyframes flicker{
+0%{transform:scaleX(1) scaleY(1) rotate(-1deg);opacity:.92}
+25%{transform:scaleX(0.88) scaleY(1.06) rotate(1.5deg);opacity:1}
+50%{transform:scaleX(1.05) scaleY(0.96) rotate(-0.5deg);opacity:.88}
+75%{transform:scaleX(0.93) scaleY(1.04) rotate(2deg);opacity:.97}
+100%{transform:scaleX(1.02) scaleY(0.98) rotate(-1.5deg);opacity:.9}
+}
+.candle-body{
+width:12px;height:32px;
+background:linear-gradient(90deg,#9a1010,#d42020,#8a0c0c,#cc1818,#a01414);
+border:1px solid rgba(180,40,40,0.6);border-radius:2px 2px 0 0;
+position:relative;
+}
+.candle-body::before{
+content:’’;position:absolute;top:-3px;left:50%;transform:translateX(-50%);
+width:6px;height:4px;
+background:radial-gradient(ellipse at 50% 100%,#e83030 0%,#b01818 100%);
+border-radius:50% 50% 0 0;
+}
+.candle-body::after{
+content:’’;position:absolute;top:3px;left:2px;right:2px;
+height:calc(100% - 6px);
+background:linear-gradient(90deg,transparent,rgba(255,255,255,0.15),transparent);
+border-radius:1px;
+}
+.candle-plate{
+width:20px;height:4px;
+background:linear-gradient(180deg,#a07828,#6b4412);
+border:1px solid var(–gold);border-radius:40%;
+}
+.candle-glow{
+position:absolute;top:-6px;left:50%;transform:translateX(-50%);
+width:28px;height:28px;border-radius:50%;
+background:radial-gradient(circle,rgba(255,180,0,0.22) 0%,transparent 70%);
+opacity:0;transition:opacity .6s;pointer-events:none;
+}
+.candle-flame.lit ~ .candle-glow,.candle-wrap.lit .candle-glow{opacity:1}
+
+/* 丰富果盘 */
+.fruit-plate{display:flex;flex-direction:column;align-items:center}
+.fruit-pile{
+display:flex;flex-wrap:wrap;justify-content:center;
+width:32px;position:relative;
+}
+.fruit-pile .f-row{display:flex;justify-content:center;gap:1px;margin-bottom:-2px}
+.fruit-pile .fr{font-size:9px;line-height:1}
+.plate-cup{width:28px;height:10px;background:linear-gradient(180deg,#8b6820,#5c4510);border:1px solid var(–gold);border-radius:40% 40% 10% 10%;position:relative}
+.plate-stem{width:4px;height:10px;background:linear-gradient(90deg,#5c4510,#8b6820,#5c4510);border:1px solid var(–gold-dark);margin:0 auto}
+.plate-foot{width:20px;height:4px;background:linear-gradient(180deg,#8b6820,#5c4510);border:1px solid var(–gold);border-radius:0 0 40% 40%}
+
+/* 供案 */
+.offer-table-zone{
+width:calc(100% - 32px); max-width:360px;
+margin:0 auto;
+position:relative; z-index:7;
+}
+.ot-top  {height:12px;background:linear-gradient(180deg,#5c3010,#3d1e08,#5c3010);border:1px solid var(–gold)}
+.ot-front{height:24px;background:linear-gradient(180deg,#240f05,#1a0a03);border:1px solid var(–gold-dark);border-top:none;display:flex;align-items:center;justify-content:center;font-size:10px;letter-spacing:6px;color:rgba(200,168,75,0.16)}
+.ot-legs {display:flex;justify-content:space-between;padding:0 14px}
+.ot-leg  {width:9px;height:34px;background:linear-gradient(90deg,#3d1e08,#5c3010,#3d1e08);border:1px solid var(–gold-dark)}
+
+/* 祈祷文 popup */
+.prayer{
+position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+background:rgba(8,4,2,0.92);border:1px solid var(–gold-dark);
+padding:14px 22px;text-align:center;line-height:2.4;
+font-size:12px;letter-spacing:3px;color:rgba(200,168,75,0.8);
+opacity:0;pointer-events:none;transition:opacity .8s;
+white-space:nowrap;z-index:50;
+}
+.prayer.show{opacity:1}
+
+/* CONTROL PANEL */
+.panel{
+background:linear-gradient(180deg,#0e0804,#0a0603);
+border-top:2px solid var(–gold-dark);
+padding:10px 13px;display:flex;flex-direction:column;gap:8px;
+}
+
+.status{
+text-align:center;font-size:11px;letter-spacing:2px;color:var(–gold-dark);
+padding:5px;border:1px solid rgba(200,168,75,0.1);background:rgba(0,0,0,0.22);
+}
+.status b{color:var(–gold);font-size:13px;font-weight:400}
+
+.ritual-btn{
+width:100%;padding:11px;
+background:linear-gradient(180deg,rgba(120,18,18,0.7),rgba(85,10,10,0.9));
+border:1px solid var(–red);border-top-color:rgba(200,80,80,0.35);
+color:var(–gold-light);font-family:‘Noto Serif SC’,serif;
+font-size:16px;font-weight:700;letter-spacing:7px;
+cursor:pointer;transition:all .35s;
+text-shadow:0 0 8px rgba(200,168,75,0.2);position:relative;
+}
+.ritual-btn::before{content:‘❖’;position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:10px;color:var(–gold-dark)}
+.ritual-btn::after {content:‘❖’;position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:10px;color:var(–gold-dark)}
+.ritual-btn:hover:not(:disabled){background:linear-gradient(180deg,rgba(160,24,24,0.8),rgba(110,14,14,0.95));box-shadow:0 0 16px rgba(160,40,40,0.28)}
+.ritual-btn:disabled{opacity:.65;cursor:not-allowed;font-size:12px;letter-spacing:3px}
+
+/* END OVERLAY */
+.end-overlay{
+position:fixed;inset:0;background:rgba(8,4,2,0);z-index:100;pointer-events:none;
+display:flex;align-items:center;justify-content:center;transition:background 2.5s;
+}
+.end-overlay.show{background:rgba(8,4,2,0.9);pointer-events:all}
+.end-box{text-align:center;opacity:0;transition:opacity 2s}
+.end-overlay.show .end-box{opacity:1}
+.end-box h2{font-size:22px;letter-spacing:10px;color:var(–gold);margin-bottom:10px;text-shadow:0 0 16px rgba(200,168,75,0.45)}
+.end-box p {font-size:10px;letter-spacing:3px;color:var(–gold-dark);margin-bottom:6px}
+.end-box button{
+margin-top:12px;background:transparent;border:1px solid var(–gold-dark);
+color:var(–gold);font-family:‘Noto Serif SC’,serif;
+font-size:12px;letter-spacing:4px;padding:8px 20px;cursor:pointer;transition:all .3s;
+}
+.end-box button:hover{background:rgba(200,168,75,0.08)}
+
+.foot{height:20px;border-top:1px solid var(–gold-dark);display:flex;align-items:center;justify-content:center;font-size:9px;letter-spacing:7px;color:var(–gold-dark);position:relative}
+.fs-btn{ display:none; }
+
+/* ── PILGRIM COUNTER ── */
+.pilgrim-bar {
+text-align:center;
+padding:4px 0 2px;
+opacity: 0.85;
+}
+.pilgrim-txt {
+font-size:11px; letter-spacing:3px; color:var(–gold-dark);
+}
+.pilgrim-txt span {
+font-size:14px; font-weight:900; color:var(–gold-light);
+letter-spacing:1px;
+text-shadow: 0 0 10px rgba(200,168,75,0.55);
+transition: transform 0.35s cubic-bezier(.34,1.56,.64,1), color 0.3s;
+display:inline-block;
+}
+.pilgrim-txt span.bump {
+transform: scale(1.3);
+color:#fff8c0;
+}
+
+/* ── OFFERING VESSEL ── */
+.offering-vessel {
+display:flex; flex-direction:column; align-items:center;
+position:relative;
+}
+.vessel-fruits {
+position:relative;
+z-index:2;
+pointer-events:none;
+line-height:0;
+/* 下移，让底排水果圆心落在盘口顶边上 */
+margin-bottom:-5px;
+}
+.vessel-fruits canvas { display:block; }
+.vessel-rim {
+width:36px; height:6px;
+background:linear-gradient(180deg,#a07828,#6b4412,#a07828);
+border:1px solid var(–gold); border-radius:40% 40% 0 0;
+position:relative; z-index:3;
+}
+.vessel-rim::after {
+content:’’; position:absolute; top:2px; left:4px; right:4px; height:1px;
+background:linear-gradient(90deg,transparent,rgba(220,180,80,0.4),transparent);
+}
+.vessel-bowl {
+width:34px; height:10px;
+background:linear-gradient(180deg,#7a5c18,#5c4010,#7a5c18);
+border:1px solid var(–gold); border-top:none;
+border-radius:0 0 50% 50%;
+}
+.vessel-stem {
+width:5px; height:12px;
+background:linear-gradient(90deg,#4a3008,#8b6418,#4a3008);
+border:1px solid var(–gold-dark); margin:0 auto;
+}
+.vessel-foot {
+width:22px; height:5px;
+background:linear-gradient(180deg,#8b6820,#5c4510);
+border:1px solid var(–gold); border-radius:0 0 40% 40%;
+}
+</style>
+
+</head>
+<body>
+<div class="app">
+
+  <div class="banner">
+    <h1>上　上　香</h1>
+    <p>慎終追遠　民德歸厚</p>
+  </div>
+  <div class="divider"><span></span><em>☽ ✦ ☽</em><span></span></div>
+
+  <div class="sel-row">
+    <div class="sel-group">
+      <span class="sel-lbl">場景</span>
+      <select class="sel-pick" id="scenePick">
+        <option value="guanyin">觀音堂</option>
+        <option value="ancestor">祭祖堂</option>
+        <option value="rulai">如來殿</option>
+        <option value="daoist">三清壇</option>
+        <option value="caishen">財神廟</option>
+        <option value="chenghuang">城隍廟</option>
+        <option value="wenchang">文昌宮</option>
+      </select>
+    </div>
+    <div class="sel-group">
+      <span class="sel-lbl">擇日</span>
+      <select class="sel-pick" id="datePick">
+        <option value="祈福" selected>祈　福</option>
+        <option value="祈願">祈　願</option>
+        <option value="還願">還　願</option>
+        <option value="春分">春　分</option>
+        <option value="清明">清　明</option>
+        <option value="中元">中　元</option>
+        <option value="寒衣">寒　衣</option>
+        <option value="冬至">冬　至</option>
+        <option value="除夕">除　夕</option>
+      </select>
+    </div>
+    <div class="sel-group">
+      <span class="sel-lbl">選香</span>
+      <select class="sel-pick" id="incPick">
+        <option value="檀香"   data-color="#b8864a" data-smoke="235,225,210" data-char="檀">檀　香</option>
+        <option value="沉香"   data-color="#2a1a0e" data-smoke="210,208,200" data-char="沉">沉　香</option>
+        <option value="降真香" data-color="#7a2040" data-smoke="230,215,220" data-char="降">降真香</option>
+        <option value="龍涎香" data-color="#b8b4a8" data-smoke="230,232,235" data-char="龍">龍涎香</option>
+        <option value="麝香"   data-color="#3a1808" data-smoke="225,210,200" data-char="麝">麝　香</option>
+        <option value="乳香"   data-color="#e8d898" data-smoke="245,240,228" data-char="乳">乳　香</option>
+        <option value="安息香" data-color="#6e2e18" data-smoke="228,215,205" data-char="安">安息香</option>
+        <option value="蘇合香" data-color="#c84820" data-smoke="235,215,200" data-char="蘇">蘇合香</option>
+        <option value="松煙香" data-color="#141414" data-smoke="200,198,195" data-char="松">松煙香</option>
+        <option value="藏香"   data-color="#7a2e18" data-smoke="228,210,198" data-char="藏">藏　香</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="ceiling">
+    <span class="ceiling-sym">☰</span><span class="ceiling-sym">⚌</span>
+    <span class="ceiling-txt">列祖列宗　神靈庇佑</span>
+    <span class="ceiling-sym">⚌</span><span class="ceiling-sym">☰</span>
+  </div>
+
+  <!-- ALTAR STAGE -->
+
+  <div class="altar-stage" id="altarStage">
+    <canvas id="smokeCanvas"></canvas>
+
+```
+<div class="unified-altar">
+  <!-- 兩側燈籠掛在 unified-altar 內，視覺上貼近祭台柱 -->
+  <div class="lan-side lan-left" id="lanLeft">
+    <div class="lan-rope"></div>
+    <div class="lan-wrap">
+      <svg class="lan-svg" viewBox="0 0 52 100" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="lg1" cx="32%" cy="28%" r="72%">
+            <stop offset="0%" stop-color="#ff7700"/>
+            <stop offset="35%" stop-color="#d42000"/>
+            <stop offset="100%" stop-color="#5a0800"/>
+          </radialGradient>
+          <radialGradient id="lgGlow1" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="rgba(255,180,60,0.25)"/>
+            <stop offset="100%" stop-color="rgba(255,80,0,0)"/>
+          </radialGradient>
+        </defs>
+        <!-- 內部燈光暈 -->
+        <ellipse cx="26" cy="46" rx="18" ry="28" fill="url(#lgGlow1)"/>
+        <!-- 頂帽 -->
+        <rect x="12" y="6" width="28" height="3" rx="1.5" fill="#d4900a" stroke="#f0c030" stroke-width="0.6"/>
+        <ellipse cx="26" cy="6" rx="14" ry="3" fill="#c8800a" stroke="#f0c030" stroke-width="0.8"/>
+        <!-- 頂帽裝飾鋸齒 -->
+        <path d="M12,9 L14,12 L16,9 L18,12 L20,9 L22,12 L24,9 L26,12 L28,9 L30,12 L32,9 L34,12 L36,9 L38,12 L40,9" fill="none" stroke="#e8a820" stroke-width="0.7"/>
+        <!-- 燈體 -->
+        <path d="M12,12 Q3,36 5,58 Q8,74 26,80 Q44,74 47,58 Q49,36 40,12 Z" fill="url(#lg1)" stroke="rgba(180,70,0,0.6)" stroke-width="0.6"/>
+        <!-- 肋骨（6條） -->
+        <path d="M12,12 Q5,38 8,60 Q14,76 26,80" fill="none" stroke="rgba(255,140,20,0.22)" stroke-width="1"/>
+        <path d="M40,12 Q47,38 44,60 Q38,76 26,80" fill="none" stroke="rgba(255,140,20,0.22)" stroke-width="1"/>
+        <path d="M16,11 Q9,37 12,59 Q17,75 26,80" fill="none" stroke="rgba(255,160,30,0.15)" stroke-width="0.7"/>
+        <path d="M36,11 Q43,37 40,59 Q35,75 26,80" fill="none" stroke="rgba(255,160,30,0.15)" stroke-width="0.7"/>
+        <path d="M20,10 Q14,35 16,57 Q20,74 26,80" fill="none" stroke="rgba(200,100,10,0.18)" stroke-width="0.6"/>
+        <path d="M32,10 Q38,35 36,57 Q32,74 26,80" fill="none" stroke="rgba(200,100,10,0.18)" stroke-width="0.6"/>
+        <path d="M5,47 Q26,43 47,47" fill="none" stroke="rgba(232,168,48,0.18)" stroke-width="0.6"/>
+        <!-- 高光 -->
+        <ellipse cx="18" cy="34" rx="5" ry="14" fill="rgba(255,210,100,0.14)"/>
+        <!-- 文字 -->
+        <text id="lanL1" x="26" y="32" text-anchor="middle" font-size="12" font-family="serif" font-weight="bold" fill="#ffe090">福</text>
+        <text id="lanL2" x="26" y="50" text-anchor="middle" font-size="12" font-family="serif" font-weight="bold" fill="#ffe090">慧</text>
+        <text id="lanL3" x="26" y="68" text-anchor="middle" font-size="12" font-family="serif" font-weight="bold" fill="#ffe090">增</text>
+        <!-- 底帽 -->
+        <path d="M12,77 L14,80 L16,77 L18,80 L20,77 L22,80 L24,77 L26,80 L28,77 L30,80 L32,77 L34,80 L36,77 L38,80 L40,77" fill="none" stroke="#e8a820" stroke-width="0.7"/>
+        <ellipse cx="26" cy="80" rx="14" ry="3" fill="#c8800a" stroke="#f0c030" stroke-width="0.8"/>
+        <!-- 流蘇主軸 -->
+        <line x1="26" y1="83" x2="26" y2="95" stroke="#e8a030" stroke-width="1.8"/>
+        <!-- 流蘇穗 -->
+        <line x1="20" y1="87" x2="18" y2="100" stroke="#c87010" stroke-width="0.9"/>
+        <line x1="23" y1="87" x2="22" y2="100" stroke="#d08018" stroke-width="0.9"/>
+        <line x1="26" y1="95" x2="26" y2="100" stroke="#e8a030" stroke-width="1.2"/>
+        <line x1="29" y1="87" x2="30" y2="100" stroke="#d08018" stroke-width="0.9"/>
+        <line x1="32" y1="87" x2="34" y2="100" stroke="#c87010" stroke-width="0.9"/>
+        <!-- 穗結 -->
+        <ellipse cx="26" cy="88" rx="4" ry="2.5" fill="#b86808" stroke="#e8a020" stroke-width="0.6"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="lan-side lan-right" id="lanRight">
+    <div class="lan-rope"></div>
+    <div class="lan-wrap">
+      <svg class="lan-svg" viewBox="0 0 52 100" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="lg2" cx="32%" cy="28%" r="72%">
+            <stop offset="0%" stop-color="#ff7700"/>
+            <stop offset="35%" stop-color="#d42000"/>
+            <stop offset="100%" stop-color="#5a0800"/>
+          </radialGradient>
+          <radialGradient id="lgGlow2" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="rgba(255,180,60,0.25)"/>
+            <stop offset="100%" stop-color="rgba(255,80,0,0)"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="26" cy="46" rx="18" ry="28" fill="url(#lgGlow2)"/>
+        <rect x="12" y="6" width="28" height="3" rx="1.5" fill="#d4900a" stroke="#f0c030" stroke-width="0.6"/>
+        <ellipse cx="26" cy="6" rx="14" ry="3" fill="#c8800a" stroke="#f0c030" stroke-width="0.8"/>
+        <path d="M12,9 L14,12 L16,9 L18,12 L20,9 L22,12 L24,9 L26,12 L28,9 L30,12 L32,9 L34,12 L36,9 L38,12 L40,9" fill="none" stroke="#e8a820" stroke-width="0.7"/>
+        <path d="M12,12 Q3,36 5,58 Q8,74 26,80 Q44,74 47,58 Q49,36 40,12 Z" fill="url(#lg2)" stroke="rgba(180,70,0,0.6)" stroke-width="0.6"/>
+        <path d="M12,12 Q5,38 8,60 Q14,76 26,80" fill="none" stroke="rgba(255,140,20,0.22)" stroke-width="1"/>
+        <path d="M40,12 Q47,38 44,60 Q38,76 26,80" fill="none" stroke="rgba(255,140,20,0.22)" stroke-width="1"/>
+        <path d="M16,11 Q9,37 12,59 Q17,75 26,80" fill="none" stroke="rgba(255,160,30,0.15)" stroke-width="0.7"/>
+        <path d="M36,11 Q43,37 40,59 Q35,75 26,80" fill="none" stroke="rgba(255,160,30,0.15)" stroke-width="0.7"/>
+        <path d="M20,10 Q14,35 16,57 Q20,74 26,80" fill="none" stroke="rgba(200,100,10,0.18)" stroke-width="0.6"/>
+        <path d="M32,10 Q38,35 36,57 Q32,74 26,80" fill="none" stroke="rgba(200,100,10,0.18)" stroke-width="0.6"/>
+        <path d="M5,47 Q26,43 47,47" fill="none" stroke="rgba(232,168,48,0.18)" stroke-width="0.6"/>
+        <ellipse cx="18" cy="34" rx="5" ry="14" fill="rgba(255,210,100,0.14)"/>
+        <text id="lanR1" x="26" y="32" text-anchor="middle" font-size="12" font-family="serif" font-weight="bold" fill="#ffe090">吉</text>
+        <text id="lanR2" x="26" y="50" text-anchor="middle" font-size="12" font-family="serif" font-weight="bold" fill="#ffe090">祥</text>
+        <text id="lanR3" x="26" y="68" text-anchor="middle" font-size="12" font-family="serif" font-weight="bold" fill="#ffe090">如</text>
+        <path d="M12,77 L14,80 L16,77 L18,80 L20,77 L22,80 L24,77 L26,80 L28,77 L30,80 L32,77 L34,80 L36,77 L38,80 L40,77" fill="none" stroke="#e8a820" stroke-width="0.7"/>
+        <ellipse cx="26" cy="80" rx="14" ry="3" fill="#c8800a" stroke="#f0c030" stroke-width="0.8"/>
+        <line x1="26" y1="83" x2="26" y2="95" stroke="#e8a030" stroke-width="1.8"/>
+        <line x1="20" y1="87" x2="18" y2="100" stroke="#c87010" stroke-width="0.9"/>
+        <line x1="23" y1="87" x2="22" y2="100" stroke="#d08018" stroke-width="0.9"/>
+        <line x1="26" y1="95" x2="26" y2="100" stroke="#e8a030" stroke-width="1.2"/>
+        <line x1="29" y1="87" x2="30" y2="100" stroke="#d08018" stroke-width="0.9"/>
+        <line x1="32" y1="87" x2="34" y2="100" stroke="#c87010" stroke-width="0.9"/>
+        <ellipse cx="26" cy="88" rx="4" ry="2.5" fill="#b86808" stroke="#e8a020" stroke-width="0.6"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="tablets-back">
+    <div class="tablet-wrap">
+      <div class="tab-cap side"></div>
+      <div class="tab-body side">
+        <div class="tab-orn"><svg viewBox="0 0 30 10" fill="none"><path d="M2,5 Q8,1 15,5 Q22,9 28,5" stroke="#c8a030" stroke-width="1.2" fill="none"/><circle cx="15" cy="5" r="1.5" fill="#c8a030"/></svg></div>
+        <div class="tab-name">韋馱天尊菩薩摩訶薩</div>
+        <div class="tab-foot">護法昭位</div>
+      </div>
+      <div class="tab-base side"></div>
+    </div>
+    <div class="tablet-wrap">
+      <div class="tab-cap main"></div>
+      <div class="tab-body main">
+        <div class="tab-orn"><svg viewBox="0 0 40 12" fill="none"><path d="M3,6 Q12,1 20,6 Q28,11 37,6" stroke="#c8a030" stroke-width="1.6" fill="none"/><path d="M7,6 Q20,3 33,6" stroke="#c8a030" stroke-width="0.7" fill="none" opacity="0.4"/><circle cx="20" cy="6" r="2.2" fill="#c8a030"/><circle cx="20" cy="6" r="1" fill="#1a0d07"/></svg></div>
+        <div class="tab-name">南無大慈大悲觀世音菩薩</div>
+        <div class="tab-foot">主位</div>
+      </div>
+      <div class="tab-base main"></div>
+    </div>
+    <div class="tablet-wrap">
+      <div class="tab-cap side"></div>
+      <div class="tab-body side">
+        <div class="tab-orn"><svg viewBox="0 0 30 10" fill="none"><path d="M2,5 Q8,9 15,5 Q22,1 28,5" stroke="#c8a030" stroke-width="1.2" fill="none"/><circle cx="15" cy="5" r="1.5" fill="#c8a030"/></svg></div>
+        <div class="tab-name">伽藍聖衆菩薩摩訶薩</div>
+        <div class="tab-foot">護法穆位</div>
+      </div>
+      <div class="tab-base side"></div>
+    </div>
+  </div>
+
+  <div class="altar-slab"></div>
+
+  <div class="altar-front-row">
+    <div class="side-vessels">
+      <div class="candle-wrap" id="candleL">
+        <div class="candle-glow"></div>
+        <div class="candle-flame" id="flameL"></div>
+        <div class="candle-body"></div>
+        <div class="candle-plate"></div>
+      </div>
+      <div class="offering-vessel" id="vesselL">
+        <div class="vessel-fruits" id="fruitsL">
+          <canvas id="fruitCanvasL" width="36" height="50"></canvas>
+        </div>
+        <div class="vessel-rim"></div>
+        <div class="vessel-bowl"></div>
+        <div class="vessel-stem"></div>
+        <div class="vessel-foot"></div>
+      </div>
+    </div>
+    <div class="censer-zone" id="censerZone">
+      <div class="sticks-row" id="sticksRow">
+        <div class="i-stick" id="s0"></div>
+        <div class="i-stick" id="s1"></div>
+        <div class="i-stick" id="s2"></div>
+      </div>
+      <div class="censer">
+        <div class="c-rim"></div>
+        <div class="c-body">
+          <div class="c-ears"><div class="c-ear"></div><div class="c-ear"></div></div>
+          <span class="c-char">壽</span>
+        </div>
+        <div class="c-base"></div>
+        <div class="c-legs"><div class="c-leg"></div><div class="c-leg"></div><div class="c-leg"></div></div>
+      </div>
+    </div>
+    <div class="side-vessels">
+      <div class="offering-vessel" id="vesselR">
+        <div class="vessel-fruits" id="fruitsR">
+          <canvas id="fruitCanvasR" width="36" height="50"></canvas>
+        </div>
+        <div class="vessel-rim"></div>
+        <div class="vessel-bowl"></div>
+        <div class="vessel-stem"></div>
+        <div class="vessel-foot"></div>
+      </div>
+      <div class="candle-wrap" id="candleR">
+        <div class="candle-glow"></div>
+        <div class="candle-flame" id="flameR"></div>
+        <div class="candle-body"></div>
+        <div class="candle-plate"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="altar-apron">壽　福　祿　禧</div>
+  <div class="altar-legs">
+    <div class="ot-leg"></div>
+    <div class="ot-leg"></div>
+  </div>
+</div>
+
+<div class="prayer" id="prayer">
+  伏惟尊靈<br>歆享祭祀<br>庇佑子孫<br>世代綿延
+</div>
+```
+
+  </div><!-- /altar-stage -->
+
+  <div class="panel">
+    <div class="status" id="status">敬請選香擇日，按禮上香</div>
+    <button class="ritual-btn" id="ritualBtn" onclick="startRitual()">上　香　行　禮</button>
+    <div class="pilgrim-bar" id="pilgrimBar">
+      <span class="pilgrim-txt">你是第&nbsp;<span id="counterNum">…</span>&nbsp;名香客</span>
+    </div>
+  </div>
+
+  <div class="foot">❖ · 禮 · 敬 · 誠 · 孝 · ❖<button class="fs-btn" id="fsBtn" onclick="toggleFullscreen()" title="全屏">⛶</button></div>
+</div>
+
+<div class="end-overlay" id="endOverlay">
+  <div class="end-box">
+    <h2>禮　成</h2>
+    <p id="endLine1">祭祀圓滿，先祖歆享</p>
+    <p id="endLine2" style="font-size:9px;letter-spacing:2px;color:rgba(200,168,75,0.35)">願祖德庇蔭，子孫昌盛</p>
+    <button onclick="resetRitual()">再行祭禮</button>
+  </div>
+</div>
+
+<script>
+const RITUAL_DURATION = 5 * 60 * 1000;
+const STICK_H_INIT = 70;
+
+const stage   = document.getElementById('altarStage');
+const canvas  = document.getElementById('smokeCanvas');
+const ctx     = canvas.getContext('2d');
+
+let CW, CH;
+let SX = [0, 0, 0];
+let CENSER_RIM_Y = 0;
+
+function initLayout() {
+  CW = window.innerWidth;
+  CH = window.innerHeight;
+  canvas.width  = CW;
+  canvas.height = CH;
+
+  const rim = stage.querySelector('.c-rim');
+  if (rim) {
+    const rimRect = rim.getBoundingClientRect();
+    CENSER_RIM_Y = rimRect.top;
+  } else {
+    CENSER_RIM_Y = CH * 0.65;
+  }
+
+  ['s0','s1','s2'].forEach((id, i) => {
+    const el = document.getElementById(id);
+    if (el) {
+      const r = el.getBoundingClientRect();
+      SX[i] = r.left + r.width / 2;
+    } else {
+      SX[i] = CW / 2 + (i - 1) * 13;
+    }
+  });
+}
+
+class RibbonSmoke {
+  constructor(idx) {
+    this.idx   = idx;
+    this.pts   = [];
+    this.T     = idx * 137.5;
+    this.phOff = (idx - 1) * 1.4;
+  }
+
+  update(tipX, tipY) {
+    this.T += 0.016;
+    const P = iProfile;
+
+    for (const p of this.pts) {
+      p.age++;
+      const r = p.age / p.maxAge;
+
+      const laminar   = Math.max(0, 1 - r / P.lam);
+      const turbulent = Math.min(1, Math.max(0, (r - P.lam * 1.2) / 0.22));
+
+      // 上升速度：各香型不同
+      const vy = P.vy + turbulent * P.vyTurb;
+      p.y -= vy;
+
+      // 橫向擺動：各香型不同幅度
+      const swayScale = laminar > 0 ? P.sway * 0.06 : turbulent * turbulent * P.sway;
+      const wx =
+          Math.sin(this.T * p.f1 + p.ph)              * swayScale * 0.55
+        + Math.sin(this.T * p.f2 + p.ph * 1.3 + 1.1)  * swayScale * 0.30;
+      p.x += wx;
+
+      // 煙柱寬度膨脹
+      p.w = laminar > 0
+        ? 1.0 + (1 - laminar) * P.width * 0.5
+        : P.width * 0.55 + turbulent * turbulent * P.width;
+
+      // 透明度曲線
+      const pk = P.peak;
+      p.a = r < 0.06 ? (r / 0.06) * pk
+          : r < 0.38 ? pk * (1 - (r - 0.06) * 1.55)
+          : pk * 0.20 * Math.pow((1 - r) / 0.62, 0.85);
+    }
+
+    this.pts = this.pts.filter(p => p.age < p.maxAge && p.a > 0.002);
+
+    // 粒子初始散佈範圍依香型
+    this.pts.push({
+      x:      tipX + (Math.random() - 0.5) * P.spread,
+      y:      tipY,
+      age:    0,
+      maxAge: P.maxAge + Math.random() * 80,
+      ph:     Math.random() * Math.PI * 2,
+      f1:     0.28 + Math.random() * 0.50,
+      f2:     0.52 + Math.random() * 0.42,
+      w: 1.0, a: 0,
+    });
+  }
+
+  draw(r, g, b) {
+    const P = iProfile;
+    for (const p of this.pts) {
+      if (p.a < 0.002) continue;
+      // 松煙香：扁平橫向；乳香：球狀膨脹；沉香：細長
+      const rx = Math.max(0.5, p.w * 0.38);
+      const ry = Math.max(2.5, p.w * 2.2 * P.rise);
+      const grd = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, Math.max(rx, ry));
+      grd.addColorStop(0,    `rgba(${r},${g},${b},${(p.a * 0.92).toFixed(3)})`);
+      grd.addColorStop(0.42, `rgba(${r},${g},${b},${(p.a * 0.35).toFixed(3)})`);
+      grd.addColorStop(1,    `rgba(${r},${g},${b},0)`);
+      ctx.fillStyle = grd;
+      ctx.beginPath();
+      ctx.ellipse(p.x, p.y, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+}
+
+// 各香型煙霧物理特性（依古籍燃燒描述）
+const INCENSE_PROFILES = {
+  '檀香': { vy:0.65, vyTurb:0.5,  sway:3.5,  maxAge:320, spread:0.4,  width:2.5, peak:0.48, lam:0.20, rise:0.6  },
+  '沉香': { vy:0.45, vyTurb:0.3,  sway:1.8,  maxAge:400, spread:0.2,  width:2.0, peak:0.35, lam:0.26, rise:0.4  },
+  '降真香':{ vy:0.70, vyTurb:0.8,  sway:5.5,  maxAge:290, spread:0.6,  width:3.2, peak:0.52, lam:0.16, rise:0.7  },
+  '龍涎香':{ vy:0.55, vyTurb:0.4,  sway:2.2,  maxAge:380, spread:0.3,  width:2.2, peak:0.30, lam:0.22, rise:0.5  },
+  '麝香':  { vy:0.80, vyTurb:1.0,  sway:6.0,  maxAge:260, spread:0.8,  width:4.0, peak:0.58, lam:0.14, rise:0.8  },
+  '乳香':  { vy:0.60, vyTurb:0.6,  sway:4.0,  maxAge:300, spread:0.5,  width:4.5, peak:0.62, lam:0.18, rise:0.65 },
+  '安息香':{ vy:0.85, vyTurb:1.1,  sway:6.5,  maxAge:250, spread:0.9,  width:4.2, peak:0.60, lam:0.13, rise:0.85 },
+  '蘇合香':{ vy:0.75, vyTurb:0.9,  sway:7.0,  maxAge:270, spread:0.7,  width:3.8, peak:0.56, lam:0.14, rise:0.75 },
+  '松煙香':{ vy:0.95, vyTurb:0.7,  sway:3.0,  maxAge:230, spread:0.4,  width:3.0, peak:0.65, lam:0.12, rise:0.9  },
+  '藏香':  { vy:0.72, vyTurb:0.85, sway:6.8,  maxAge:280, spread:0.75, width:4.0, peak:0.58, lam:0.15, rise:0.72 },
+};
+
+let iProfile = INCENSE_PROFILES['檀香']; // 當前香型物理參數
+
+let active = false, t0 = null, raf = null;
+let heights = [STICK_H_INIT, STICK_H_INIT, STICK_H_INIT];
+let streams = [];
+let iColor = '#b8864a', iSmoke = [235, 225, 210], iChar = '檀';
+
+function updateCenserChar() {
+  const el = document.querySelector('.c-char');
+  if (el) el.textContent = iChar;
+}
+
+function initStreams() {
+  streams = [new RibbonSmoke(0), new RibbonSmoke(1), new RibbonSmoke(2)];
+}
+initStreams();
+
+// 各香型燃燒閃動參數：呼吸頻率、光暈色、幅度
+const INCENSE_GLOW = {
+  '檀香':  { freq:0.0028, glowR:255, glowG:160, glowB:60,  minA:0.55, maxA:0.95, blurMin:5,  blurMax:14, spread:2.5 },
+  '沉香':  { freq:0.0016, glowR:220, glowG:90,  glowB:30,  minA:0.40, maxA:0.80, blurMin:4,  blurMax:10, spread:1.8 },
+  '降真香':{ freq:0.0038, glowR:255, glowG:80,  glowB:80,  minA:0.55, maxA:0.95, blurMin:5,  blurMax:15, spread:2.8 },
+  '龍涎香':{ freq:0.0022, glowR:230, glowG:225, glowB:195, minA:0.40, maxA:0.80, blurMin:4,  blurMax:12, spread:2.0 },
+  '麝香':  { freq:0.0042, glowR:200, glowG:70,  glowB:15,  minA:0.60, maxA:1.00, blurMin:6,  blurMax:16, spread:3.0 },
+  '乳香':  { freq:0.0030, glowR:255, glowG:230, glowB:160, minA:0.55, maxA:0.98, blurMin:6,  blurMax:18, spread:3.5 },
+  '安息香':{ freq:0.0045, glowR:230, glowG:100, glowB:40,  minA:0.58, maxA:0.98, blurMin:6,  blurMax:16, spread:3.2 },
+  '蘇合香':{ freq:0.0040, glowR:255, glowG:110, glowB:50,  minA:0.60, maxA:1.00, blurMin:6,  blurMax:18, spread:3.4 },
+  '松煙香':{ freq:0.0050, glowR:180, glowG:175, glowB:170, minA:0.45, maxA:0.88, blurMin:5,  blurMax:13, spread:2.2 },
+  '藏香':  { freq:0.0036, glowR:220, glowG:110, glowB:50,  minA:0.55, maxA:0.95, blurMin:5,  blurMax:16, spread:2.8 },
+};
+
+let iGlow = INCENSE_GLOW['檀香']; // 當前閃動參數
+
+function applyStick(i) {
+  const el = document.getElementById('s' + i);
+  if (!el) return;
+  const h = heights[i];
+  if (h <= 0) {
+    el.style.height = '0px';
+    el.style.opacity = '0';
+    el.style.boxShadow = 'none';
+    return;
+  }
+
+  el.style.height = h + 'px';
+  el.style.opacity = '1';
+
+  if (active) {
+    const G = iGlow;
+    // 呼吸波：每支香相位略有偏移，營造自然感
+    const phase = Date.now() * G.freq + i * 1.1;
+    const breath = 0.5 + Math.sin(phase) * 0.5;            // 0~1
+    const flicker = 0.5 + Math.sin(phase * 3.7 + 0.8) * 0.15; // 細微閃爍
+
+    const alpha = G.minA + (G.maxA - G.minA) * breath * flicker;
+    const blur  = G.blurMin + (G.blurMax - G.blurMin) * breath;
+    const sp    = G.spread * (0.8 + 0.4 * breath);
+
+    // 香體漸變：燃燒端橙紅 → 香體本色 → 底部稍深
+    el.style.background = `linear-gradient(180deg,
+      rgba(255,180,60,${0.6 + 0.4*breath}) 0px,
+      #ff5500 2px,
+      ${iColor} 2px,
+      ${iColor} calc(100% - 4px),
+      rgba(0,0,0,0.3) 100%)`;
+
+    // 光暈：頂部主光 + 香體本色極窄側暈（緊貼香棒，不遮牌位）
+    el.style.boxShadow = [
+      // 頂部燃燒主光（只往上）
+      `0 -${1+blur*0.4}px ${blur*0.7}px ${sp*0.3}px rgba(${G.glowR},${G.glowG},${G.glowB},${alpha})`,
+      // 極窄本色側暈（緊貼香棒）
+      `0 0 2px 1px ${iColor}dd`,
+    ].join(',');
+
+  } else {
+    // 根據香體亮度計算衬托強度：越深的香體，背景光暈越亮
+    const hex = iColor.replace('#','');
+    const cr = parseInt(hex.slice(0,2),16);
+    const cg = parseInt(hex.slice(2,4),16);
+    const cb = parseInt(hex.slice(4,6),16);
+    const lum = (cr*0.299 + cg*0.587 + cb*0.114) / 255;
+    const gStr = Math.round((1 - lum) * 0.55 * 100) / 100;
+    const gBlur = 3 + Math.round((1 - lum) * 4); // 最大7px，緊貼香棒
+
+    el.style.background = `linear-gradient(180deg,#ffaa44 0,#ff5500 2px,${iColor} 2px)`;
+    el.style.boxShadow = [
+      // 極窄暖棕衬托（深色香強，不往外擴散）
+      `0 0 ${gBlur}px 1px rgba(160,85,20,${gStr})`,
+      // 本色極窄側暈
+      `0 0 2px 0px ${iColor}ee`,
+    ].join(',');
+  }
+}
+
+function updateBurn(elapsed) {
+  const prog = Math.min(elapsed / RITUAL_DURATION, 1);
+  for (let i = 0; i < 3; i++) {
+    heights[i] = Math.max(0, STICK_H_INIT * (1 - prog));
+    applyStick(i);
+  }
+}
+
+function getStickTipY(i) {
+  return CENSER_RIM_Y - heights[i];
+}
+
+// 儀式進行中狀態文案：場景 × 擇日
+const RITUAL_STATUS = {
+  guanyin: {
+    '祈福':'正在禮香祈福', '祈願':'正在禮香祈願', '還願':'正在禮香還願',
+    '春分':'春分禮佛祈安', '清明':'清明敬香禮佛', '中元':'中元禮佛超渡',
+    '寒衣':'寒衣禮佛薦靈', '冬至':'冬至禮佛祈福', '除夕':'除夕禮佛納吉',
+  },
+  ancestor: {
+    '祈福':'正在敬祖祈福', '祈願':'正在祭祖祈願', '還願':'正在祭祖還願',
+    '春分':'春分祭祖薦享', '清明':'清明掃墓祭祖', '中元':'中元祭祖薦魂',
+    '寒衣':'寒衣祭祖送衣', '冬至':'冬至祭祖薦冬', '除夕':'除夕祭祖辭歲',
+  },
+  rulai: {
+    '祈福':'正在禮佛祈福', '祈願':'正在禮佛祈願', '還願':'正在禮佛還願',
+    '春分':'春分禮佛轉法', '清明':'清明禮佛超渡', '中元':'中元禮佛普渡',
+    '寒衣':'寒衣禮佛薦冥', '冬至':'冬至禮佛消業', '除夕':'除夕禮佛除障',
+  },
+  daoist: {
+    '祈福':'正在朝真祈福', '祈願':'正在朝真祈願', '還願':'正在朝真還願',
+    '春分':'春分朝真迎陽', '清明':'清明祭道薦靈', '中元':'中元朝真普渡',
+    '寒衣':'寒衣祭道送靈', '冬至':'冬至朝真禮聖', '除夕':'除夕朝真迎新',
+  },
+  caishen: {
+    '祈福':'正在迎財祈福', '祈願':'正在迎財祈願', '還願':'正在迎財還願',
+    '春分':'春分迎財納福', '清明':'清明拜財薦享', '中元':'中元敬財祈安',
+    '寒衣':'寒衣迎財保運', '冬至':'冬至迎財納祥', '除夕':'除夕迎財接福',
+  },
+  chenghuang: {
+    '祈福':'正在謁廟祈福', '祈願':'正在謁廟祈願', '還願':'正在謁廟還願',
+    '春分':'春分謁廟保境', '清明':'清明謁廟祭靈', '中元':'中元謁廟普渡',
+    '寒衣':'寒衣謁廟薦魂', '冬至':'冬至謁廟安境', '除夕':'除夕謁廟守歲',
+  },
+  wenchang: {
+    '祈福':'正在敬文祈福', '祈願':'正在敬文祈願', '還願':'正在敬文還願',
+    '春分':'春分敬文開運', '清明':'清明祭文薦靈', '中元':'中元敬文護學',
+    '寒衣':'寒衣敬文薦冥', '冬至':'冬至敬文啟慧', '除夕':'除夕敬文迎智',
+  },
+};
+
+function getRitualStatusText() {
+  const scene = document.getElementById('scenePick').value;
+  const date  = document.getElementById('datePick').value;
+  return (RITUAL_STATUS[scene] && RITUAL_STATUS[scene][date])
+    ? RITUAL_STATUS[scene][date]
+    : '正在上香祭祀';
+}
+
+function loop(ts) {
+  if (!active) return;
+  if (!t0) t0 = ts;
+  const elapsed = ts - t0;
+  const rem = RITUAL_DURATION - elapsed;
+  if (rem <= 0) { endRitual(); return; }
+
+  const m = String(Math.floor(rem / 60000)).padStart(2,'0');
+  const s = String(Math.floor((rem % 60000) / 1000)).padStart(2,'0');
+  document.getElementById('status').innerHTML = `${getRitualStatusText()}&emsp;<b>${m}:${s}</b>`;
+
+  ctx.clearRect(0, 0, CW, CH);
+
+  const [r, g, b] = iSmoke;
+  for (let i = 0; i < 3; i++) {
+    const tipY = getStickTipY(i);
+    streams[i].update(SX[i], tipY);
+    streams[i].draw(r, g, b);
+  }
+  updateBurn(elapsed);
+  raf = requestAnimationFrame(loop);
+}
+
+document.getElementById('datePick').addEventListener('change', function() {
+  if (active) return;
+  const statusEl = document.getElementById('status');
+  if (statusEl) statusEl.textContent = '敬請選香擇日，按禮上香';
+});
+
+document.getElementById('incPick').addEventListener('change', function() {
+  if (active) return;
+  const opt = this.options[this.selectedIndex];
+  iColor   = opt.dataset.color;
+  iSmoke   = opt.dataset.smoke.split(',').map(Number);
+  iChar    = opt.dataset.char || '壽';
+  iProfile = INCENSE_PROFILES[this.value] || INCENSE_PROFILES['檀香'];
+  iGlow    = INCENSE_GLOW[this.value]     || INCENSE_GLOW['檀香'];
+  initStreams();
+  updateCenserChar();
+  for (let i = 0; i < 3; i++) applyStick(i);
+});
+
+(function() {
+  const pick = document.getElementById('incPick');
+  const opt  = pick.options[pick.selectedIndex];
+  iColor   = opt.dataset.color;
+  iSmoke   = opt.dataset.smoke.split(',').map(Number);
+  iChar    = opt.dataset.char || '檀';
+  iProfile = INCENSE_PROFILES[pick.value] || INCENSE_PROFILES['檀香'];
+  iGlow    = INCENSE_GLOW[pick.value]     || INCENSE_GLOW['檀香'];
+  updateCenserChar();
+})();
+
+function startRitual() {
+  if (active) return;
+  initLayout();
+  active = true; t0 = null;
+  initStreams();
+  ctx.clearRect(0, 0, CW, CH);
+  document.getElementById('ritualBtn').disabled = true;
+  document.getElementById('ritualBtn').textContent = '禮　儀　進　行　中…';
+
+  // 點燃蠟燭
+  ['flameL','flameR'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.add('lit');
+  });
+
+  // 香已插好，直接點燃開始燃燒
+  heights = [STICK_H_INIT, STICK_H_INIT, STICK_H_INIT];
+  for (let i = 0; i < 3; i++) applyStick(i);
+  requestAnimationFrame(ts => { t0 = ts; loop(ts); });
+}
+
+function endRitual() {
+  active = false;
+  if (raf) cancelAnimationFrame(raf);
+  heights = [0, 0, 0];
+  for (let i = 0; i < 3; i++) applyStick(i);
+  ['flameL','flameR'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('lit');
+  });
+  const fade = () => {
+    ctx.clearRect(0, 0, CW, CH);
+    streams.forEach(s => { s.pts.forEach(p => { p.age += 3; }); s.pts = s.pts.filter(p => p.a > 0.003); });
+    const [r,g,b] = iSmoke;
+    streams.forEach(s => s.draw(r,g,b));
+    if (streams.some(s => s.pts.length > 0)) requestAnimationFrame(fade);
+    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+  };
+  requestAnimationFrame(fade);
+  setTimeout(() => {
+    // 更新禮成文案為當前場景
+    const sceneKey = document.getElementById('scenePick').value;
+    const s = SCENES[sceneKey];
+    if (s) {
+      document.getElementById('endLine1').textContent = s.end1;
+      document.getElementById('endLine2').textContent = s.end2;
+    }
+    document.getElementById('endOverlay').classList.add('show');
+  }, 2500);
+}
+
+function resetRitual() {
+  exitFullscreen();
+  document.getElementById('endOverlay').classList.remove('show');
+  ['flameL','flameR'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('lit');
+  });
+  heights = [STICK_H_INIT, STICK_H_INIT, STICK_H_INIT]; // 重置為插好狀態
+  initStreams(); ctx.clearRect(0, 0, CW, CH);
+  for (let i = 0; i < 3; i++) applyStick(i);
+  document.getElementById('ritualBtn').disabled = false;
+  document.getElementById('ritualBtn').textContent = '上　香　行　禮';
+  document.getElementById('status').textContent = '敬請選香擇日，按禮上香';
+}
+
+window.addEventListener('resize', () => {
+  if (!active) initLayout();
+});
+
+/* 場景系統 */
+const SCENES = {
+  guanyin: {
+    banner:  '敬　香　禮　佛',
+    sub:     '南無大慈大悲觀世音菩薩',
+    ceiling: '諸佛菩薩　慈悲護佑',
+    apron:   '慈　悲　喜　捨',
+    prayer:  '伏惟菩薩\n慈悲攝受\n消災解厄\n福壽綿長',
+    end1: '禮香圓滿，菩薩慈悲攝受',
+    end2: '願消災解厄，福慧增長',
+    lanL: ['慈','悲','心'], lanR: ['普','度','眾'],
+    left:  { name:'韋馱尊天菩薩', foot:'護法左位' },
+    center:{ name:'南無觀世音菩薩', foot:'正　　位' },
+    right: { name:'伽藍護法菩薩', foot:'護法右位' },
+  },
+  ancestor: {
+    banner:  '敬　宗　祭　祖',
+    sub:     '慎終追遠　民德歸厚',
+    ceiling: '列祖列宗　在天之靈',
+    apron:   '孝　悌　忠　信',
+    prayer:  '伏惟先靈\n歆享祭祀\n庇佑子孫\n世代綿延',
+    end1: '祭祀圓滿，列祖列宗歆享',
+    end2: '願祖德庇蔭，子孫昌盛',
+    lanL: ['慎','終','追'], lanR: ['遠','孝','思'],
+    left:  { name:'歷代祖妣之靈位', foot:'昭　　位' },
+    center:{ name:'歷代考妣神主之位', foot:'神主之位' },
+    right: { name:'歷代祖考之靈位', foot:'穆　　位' },
+  },
+  rulai: {
+    banner:  '禮　佛　祈　福',
+    sub:     '南無本師釋迦牟尼佛',
+    ceiling: '佛光普照　法界含靈',
+    apron:   '戒　定　慧　忍',
+    prayer:  '南無佛陀\n光明普照\n消業除障\n往生淨土',
+    end1: '禮佛圓滿，佛光普照加持',
+    end2: '願業障消除，往生淨土',
+    lanL: ['佛','光','普'], lanR: ['照','法','界'],
+    left:  { name:'南無藥師琉璃光佛', foot:'東方左位' },
+    center:{ name:'南無釋迦牟尼佛', foot:'法　　座' },
+    right: { name:'南無阿彌陀佛', foot:'西方右位' },
+  },
+  daoist: {
+    banner:  '朝　真　禮　聖',
+    sub:     '皈依三清　道法自然',
+    ceiling: '三清道祖　玄元庇護',
+    apron:   '道　德　自　然',
+    prayer:  '志心皈命\n三清道祖\n賜福消災\n長生久視',
+    end1: '朝真禮畢，三清道祖降福',
+    end2: '願道氣護體，長生久視',
+    lanL: ['道','法','自'], lanR: ['然','清','靜'],
+    left:  { name:'靈寶天尊', foot:'上清右位' },
+    center:{ name:'元始天尊', foot:'玉清法座' },
+    right: { name:'道德天尊', foot:'太清左位' },
+  },
+  caishen: {
+    banner:  '迎　財　納　福',
+    sub:     '招財進寶　五路財神',
+    ceiling: '財神降福　廣進財源',
+    apron:   '財　福　祿　壽',
+    prayer:  '伏惟財神\n廣賜財寶\n生意興隆\n招財進寶',
+    end1: '迎財禮成，財神爺降福賜財',
+    end2: '願生意興隆，財源廣進',
+    lanL: ['招','財','進'], lanR: ['寶','納','福'],
+    left:  { name:'利市仙官', foot:'招財左位' },
+    center:{ name:'玄壇趙元帥', foot:'正　　位' },
+    right: { name:'進寶仙官', foot:'納珍右位' },
+  },
+  chenghuang: {
+    banner:  '禮　謁　城　隍',
+    sub:     '城隍老爺　福佑一方',
+    ceiling: '城隍司察　護境安民',
+    apron:   '正　直　廉　明',
+    prayer:  '伏惟城隍\n境主護民\n邪祟遠避\n合境平安',
+    end1: '謁廟禮畢，城隍護境安民',
+    end2: '願邪祟遠避，合境平安',
+    lanL: ['護','境','安'], lanR: ['民','正','直'],
+    left:  { name:'文判官', foot:'文案左位' },
+    center:{ name:'城隍尊神', foot:'正　　堂' },
+    right: { name:'武判官', foot:'武案右位' },
+  },
+  wenchang: {
+    banner:  '敬　文　祈　智',
+    sub:     '文昌帝君　化育英才',
+    ceiling: '文昌照臨　開智啟慧',
+    apron:   '文　昌　魁　星',
+    prayer:  '伏惟帝君\n開文運以\n錫智慧於\n讀書學子',
+    end1: '敬文禮成，文昌帝君開文運',
+    end2: '願智慧增長，金榜題名',
+    lanL: ['文','昌','照'], lanR: ['臨','開','慧'],
+    left:  { name:'天聾侍神', foot:'侍從左位' },
+    center:{ name:'文昌梓潼帝君', foot:'正　　位' },
+    right: { name:'魁星點斗', foot:'魁星右位' },
+  },
+};
+
+function applyScene(key) {
+  const s = SCENES[key];
+  if (!s) return;
+  document.querySelector('.banner h1').innerHTML = s.banner;
+  document.querySelector('.banner p').textContent = s.sub;
+  document.querySelector('.ceiling-txt').textContent = s.ceiling;
+  const apronEl = document.querySelector('.altar-apron');
+  if (apronEl && s.apron) apronEl.textContent = s.apron.split('').join('　');
+  const prayerEl = document.getElementById('prayer');
+  if (prayerEl && s.prayer) prayerEl.innerHTML = s.prayer.replace(/\n/g,'<br>');
+
+  // 可用竖向高度 = 牌位高174 - 上下padding12 - 装饰栏17 = 145px
+  const AVAIL_H = 145;
+
+  const wraps = document.querySelectorAll('.tablets-back .tablet-wrap');
+  const data  = [s.left, s.center, s.right];
+  data.forEach((d, i) => {
+    const wrap = wraps[i]; if (!wrap) return;
+    const body = wrap.querySelector('.tab-body');
+    const foot = wrap.querySelector('.tab-foot');
+    if (foot) foot.textContent = d.foot;
+    [...body.children].forEach(c => {
+      if (!c.classList.contains('tab-orn') && !c.classList.contains('tab-foot')) c.remove();
+    });
+    const nm = document.createElement('div');
+    nm.className = 'tab-name';
+    nm.textContent = d.name;
+
+    // 根据字数动态计算字号和间距，确保完整显示
+    const len = d.name.length;
+    let fontSize, letterSpacing;
+    if (len <= 5) {
+      fontSize = 13; letterSpacing = '4px';
+    } else if (len <= 7) {
+      fontSize = 11; letterSpacing = '3px';
+    } else if (len <= 9) {
+      fontSize = 10; letterSpacing = '2px';
+    } else if (len <= 11) {
+      fontSize = 9;  letterSpacing = '1px';
+    } else {
+      // 超长：按可用高度精确计算
+      const unit = AVAIL_H / len;
+      fontSize = Math.max(7, Math.floor(unit / 1.3));
+      letterSpacing = Math.max(0, Math.floor(unit - fontSize - 1)) + 'px';
+    }
+    nm.style.fontSize = fontSize + 'px';
+    nm.style.letterSpacing = letterSpacing;
+
+    body.insertBefore(nm, foot);
+  });
+
+  // 更新兩側燈籠文字
+  if (s.lanL) {
+    ['lanL1','lanL2','lanL3'].forEach((id,i) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = s.lanL[i] || '';
+    });
+  }
+  if (s.lanR) {
+    ['lanR1','lanR2','lanR3'].forEach((id,i) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = s.lanR[i] || '';
+    });
+  }
+}
+
+document.getElementById('scenePick').addEventListener('change', function() {
+  if (active) return;
+  applyScene(this.value);
+});
+
+applyScene('guanyin');
+
+/* ══ 香客計數器 ══
+   使用 localStorage 持久化，無需登入，發布後所有訪客各自計數。
+*/
+const COUNTER_KEY = 'shangshanxiang_count_v3';
+let _localCount = 0;
+
+function loadCounter() {
+  try {
+    const v = localStorage.getItem(COUNTER_KEY);
+    const n = v ? parseInt(v, 10) : 0;
+    _localCount = (!isNaN(n) && n > 0) ? n : 0;
+  } catch(e) {
+    _localCount = 0;
+  }
+  setCounterDisplay(_localCount);
+}
+
+function incrementCounter() {
+  _localCount += 1;
+  setCounterDisplay(_localCount, true);
+  try {
+    localStorage.setItem(COUNTER_KEY, String(_localCount));
+  } catch(e) {
+    // 靜默降級
+  }
+}
+
+function setCounterDisplay(n, bump) {
+  const el = document.getElementById('counterNum');
+  if (!el) return;
+  el.textContent = n > 0 ? n.toLocaleString('zh-CN') : '…';
+  if (bump) {
+    el.classList.remove('bump');
+    void el.offsetWidth;
+    el.classList.add('bump');
+    setTimeout(() => el.classList.remove('bump'), 450);
+  }
+}
+
+/* ══ 供果系統 ══
+   全部圓形外輪廓，切觸堆疊無縫隙，內部細節區分品種。
+*/
+const FRUIT_LIST = [
+  { name:'橘',   base:'#e8720c', hi:'#ffb347', dk:'#b85008', detail:'orange'     },
+  { name:'蘋果', base:'#cc2200', hi:'#ff6644', dk:'#881500', detail:'apple'      },
+  { name:'壽桃', base:'#f06090', hi:'#ffb0c8', dk:'#c03060', detail:'peach'      },
+  { name:'柿子', base:'#e85000', hi:'#ffaa44', dk:'#b03800', detail:'persimmon'  },
+  { name:'紅棗', base:'#9b2600', hi:'#d44428', dk:'#600e00', detail:'jujube'     },
+  { name:'香柚', base:'#e8a000', hi:'#ffd060', dk:'#b07000', detail:'plain'      },
+  { name:'石榴', base:'#c81830', hi:'#f05060', dk:'#8a0e20', detail:'plain'      },
+  { name:'枇杷', base:'#e89020', hi:'#ffcc66', dk:'#b06010', detail:'loquat'     },
+];
+
+let _lastFruitIdx = -1;
+function pickFruit() {
+  let idx;
+  do { idx = Math.floor(Math.random() * FRUIT_LIST.length); }
+  while (idx === _lastFruitIdx);
+  _lastFruitIdx = idx;
+  return FRUIT_LIST[idx];
+}
+
+function drawOneFruit(ctx, cx, cy, r, fruit) {
+  const { base, hi, dk, detail } = fruit;
+  ctx.save();
+
+  // 統一圓形輪廓 → spacing=2r 時完全切觸，無論品種均無縫隙
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  const g = ctx.createRadialGradient(cx - r*0.3, cy - r*0.35, r*0.04, cx + r*0.1, cy + r*0.1, r);
+  g.addColorStop(0, hi);
+  g.addColorStop(0.5, base);
+  g.addColorStop(1, dk);
+  ctx.fillStyle = g;
+  ctx.fill();
+
+  // 品種細節
+  if (detail === 'orange') {
+    ctx.strokeStyle = 'rgba(0,0,0,0.10)'; ctx.lineWidth = 0.5;
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      ctx.beginPath(); ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(a)*r*0.88, cy + Math.sin(a)*r*0.88); ctx.stroke();
+    }
+    ctx.beginPath(); ctx.arc(cx, cy + r*0.62, r*0.14, 0, Math.PI*2);
+    ctx.fillStyle = dk; ctx.fill();
+
+  } else if (detail === 'apple') {
+    ctx.beginPath();
+    ctx.ellipse(cx + r*0.32, cy + r*0.18, r*0.28, r*0.2, 0.4, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(255,60,20,0.22)'; ctx.fill();
+    ctx.strokeStyle = '#3a2008'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(cx, cy - r*0.82); ctx.lineTo(cx + r*0.25, cy - r*1.15); ctx.stroke();
+
+  } else if (detail === 'peach') {
+    ctx.beginPath();
+    ctx.ellipse(cx + r*0.28, cy + r*0.12, r*0.32, r*0.22, 0.3, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(255,60,100,0.25)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(180,40,80,0.30)'; ctx.lineWidth = 0.8;
+    ctx.beginPath(); ctx.moveTo(cx, cy - r*0.9); ctx.lineTo(cx, cy + r*0.5); ctx.stroke();
+    ctx.strokeStyle = '#3a2008'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(cx, cy - r*0.9); ctx.lineTo(cx + r*0.2, cy - r*1.2); ctx.stroke();
+
+  } else if (detail === 'persimmon') {
+    ctx.strokeStyle = 'rgba(60,20,0,0.40)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(cx - r*0.32, cy - r*0.72); ctx.lineTo(cx + r*0.32, cy - r*0.72); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx, cy - r*0.92); ctx.lineTo(cx, cy - r*0.52); ctx.stroke();
+
+  } else if (detail === 'jujube') {
+    ctx.strokeStyle = 'rgba(40,8,0,0.28)'; ctx.lineWidth = 0.8;
+    ctx.beginPath(); ctx.moveTo(cx, cy - r*0.82); ctx.lineTo(cx, cy + r*0.82); ctx.stroke();
+
+  } else if (detail === 'loquat') {
+    ctx.beginPath(); ctx.arc(cx, cy + r*0.58, r*0.13, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(70,35,0,0.50)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(70,35,0,0.32)'; ctx.lineWidth = 0.6;
+    for (let i = 0; i < 5; i++) {
+      const a = (i/5)*Math.PI*2 - Math.PI/2;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a)*r*0.13, cy + r*0.58 + Math.sin(a)*r*0.13);
+      ctx.lineTo(cx + Math.cos(a)*r*0.38, cy + r*0.58 + Math.sin(a)*r*0.38);
+      ctx.stroke();
+    }
+  }
+  // plain：無額外細節
+
+  // 通用高光
+  ctx.beginPath();
+  ctx.arc(cx - r*0.30, cy - r*0.32, r*0.22, 0, Math.PI*2);
+  ctx.fillStyle = 'rgba(255,255,255,0.36)'; ctx.fill();
+
+  ctx.restore();
+}
+
+function drawFruitPlate(canvasId, fruit) {
+  const cv = document.getElementById(canvasId);
+  if (!cv) return;
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+
+  // r=6：底排3個直徑=12px×3=36px，恰好填滿盤口36px，切觸無縫
+  const r = 6;
+  const spacing = r * 2;   // 圓形切觸，水平間隙=0
+  const cx = W / 2;
+
+  const row0Y = H - r;                     // 底排圓心貼 canvas 底邊
+  const row0X = [cx - spacing, cx, cx + spacing];
+
+  const stackH = r * Math.sqrt(3);         // 切觸堆疊垂直高度
+  const row1Y  = row0Y - stackH;
+  const row1X  = [cx - r, cx + r];
+
+  const row2Y  = row1Y - stackH;
+
+  row0X.forEach(x => drawOneFruit(ctx, x, row0Y, r, fruit));
+  row1X.forEach(x => drawOneFruit(ctx, x, row1Y, r, fruit));
+  if (row2Y - r >= -r * 0.5) {
+    drawOneFruit(ctx, cx, row2Y, r, fruit);
+  }
+}
+
+function refreshFruits() {
+  const fruit = pickFruit();
+  drawFruitPlate('fruitCanvasL', fruit);
+  drawFruitPlate('fruitCanvasR', fruit);
+}
+
+// 初始化
+window.addEventListener('load', () => {
+  initLayout();
+  for (let i = 0; i < 3; i++) applyStick(i);
+  loadCounter();
+  refreshFruits();
+});
+
+// 上香時：計數 + 自動全屏
+const _origStart = startRitual;
+startRitual = function() {
+  if (active) return;
+  incrementCounter();
+  enterFullscreen();
+  _origStart();
+};
+
+/* ── 全屏 ── */
+function toggleFullscreen() {
+  const btn = document.getElementById('fsBtn');
+  const el = document.documentElement;
+  const isFs = document.fullscreenElement || document.webkitFullscreenElement;
+  if (!isFs) {
+    const req = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (req) req.call(el);
+    if (btn) btn.textContent = '✕';
+  } else {
+    const exit = document.exitFullscreen || document.webkitExitFullscreen;
+    if (exit) exit.call(document);
+    if (btn) btn.textContent = '⛶';
+  }
+}
+
+function enterFullscreen() {
+  const isFs = document.fullscreenElement || document.webkitFullscreenElement;
+  if (!isFs) {
+    const req = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
+    if (req) req.call(document.documentElement);
+  }
+}
+
+function exitFullscreen() {
+  const isFs = document.fullscreenElement || document.webkitFullscreenElement;
+  if (isFs) {
+    const exit = document.exitFullscreen || document.webkitExitFullscreen;
+    if (exit) exit.call(document);
+  }
+}
+
+document.addEventListener('fullscreenchange', () => {
+  const btn = document.getElementById('fsBtn');
+  if (btn) btn.textContent = document.fullscreenElement ? '✕' : '⛶';
+});
+document.addEventListener('webkitfullscreenchange', () => {
+  const btn = document.getElementById('fsBtn');
+  if (btn) btn.textContent = document.webkitFullscreenElement ? '✕' : '⛶';
+});
+</script>
+
+</body>
+</html>
